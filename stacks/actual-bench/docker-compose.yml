@@ -1,0 +1,36 @@
+# Actual Bench: a workbench for bulk edits and clean-up in Actual Budget.
+# https://github.com/x-rous/actual-bench (third party, not part of Actual).
+#
+# Runs on svp01docker01 as a Portainer stack named `actual-bench`. Reached at
+# https://bench.morriscloud.com through Nginx Proxy Manager (made with Home
+# Control: service `bench` -> `svp01docker01:3001`, http). Home network only.
+# Encrypted budgets need HTTPS, so use that address, not the port.
+#
+# In "Direct Actual Server" mode the browser talks to
+# https://budget.morriscloud.com itself; actual-http-api is not needed.
+#
+# No secrets in this file. The Bench sign-in password is set in the browser on
+# first visit. The vault key is generated into /data on first start.
+
+services:
+  bench:
+    # Pin, and upgrade on purpose. It bundles its own Actual client (1.4.1 has
+    # 26.11.0), so check it still opens the budget after upgrading either one.
+    image: xrous/actual-bench:1.4.1
+    container_name: actual-bench
+    restart: unless-stopped
+    ports:
+      # LAN only; the proxy host forwards here. 3000 is taken by Semaphore.
+      - "3001:3000"
+    # The host's resolver is a loopback stub containers can't use; the router
+    # knows the home names.
+    dns:
+      - 192.168.1.1
+    environment:
+      TZ: America/New_York
+      NEXT_TELEMETRY_DISABLED: "1"
+    volumes:
+      - bench-data:/data
+
+volumes:
+  bench-data:
