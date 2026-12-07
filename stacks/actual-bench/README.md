@@ -16,4 +16,6 @@ Home Control: service `money` -> `svp01docker01:3001`, http).
 - Data is the `bench-data` volume (`/data`): Bench's own settings and history,
   not a copy of the budget. Covered by the svp01docker01 nightly VM backup.
 - Export the budget from Actual before a large bulk edit.
-- Upgrade: change the image tag, redeploy the stack in Portainer.
+- Upgrade: change the image tag and merge. The stack follows `main`, so
+  Portainer redeploys it within about 5 minutes. Check it still opens the budget.
+- To rebuild: `python3 stacks/deploy_stack.py actual-bench` (see `../README.md`).
