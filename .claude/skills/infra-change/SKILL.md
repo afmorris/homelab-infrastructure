@@ -81,6 +81,14 @@ Never run `tofu apply`, `terraform apply`, playbooks against real hosts, or
 anything that changes a live system, even if it seems harmless. Put the
 exact commands Tony should run in the PR description instead.
 
+Docker stacks on svp01docker01 (see `stacks/README.md`):
+
+- `stacks/deploy_stack.py <name>` creates a live stack. It is one of Tony's
+  steps; run it for him only when he says yes in chat. `--dry-run` only reads.
+- For a stack that follows this repo, **merging is the apply**: Portainer
+  redeploys within about 5 minutes. Say so in the PR description, merge only on
+  Tony's say-so, and merge the wiki PR once the stack has redeployed.
+
 ## 4. Find the wiki pages to update
 
 System pages in `morris-wiki/docs/` declare what they describe:
