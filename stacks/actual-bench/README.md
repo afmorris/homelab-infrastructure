@@ -2,8 +2,8 @@
 
 Third-party workbench for [Actual Budget](../actual-budget/): bulk edits, rule
 and payee clean-up, reconciliation, queries. Lives on svp01docker01 as a
-Portainer stack named `actual-bench` (https://bench.morriscloud.com, made with
-Home Control: service `bench` -> `svp01docker01:3001`, http).
+Portainer stack named `actual-bench` (https://money.morriscloud.com, made with
+Home Control: service `money` -> `svp01docker01:3001`, http).
 
 - Stack: `docker-compose.yml`. No secrets in the file.
 - Set the Bench sign-in password on the first visit, right after deploying:

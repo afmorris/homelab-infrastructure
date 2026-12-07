@@ -2,8 +2,8 @@
 # https://github.com/x-rous/actual-bench (third party, not part of Actual).
 #
 # Runs on svp01docker01 as a Portainer stack named `actual-bench`. Reached at
-# https://bench.morriscloud.com through Nginx Proxy Manager (made with Home
-# Control: service `bench` -> `svp01docker01:3001`, http). Home network only.
+# https://money.morriscloud.com through Nginx Proxy Manager (made with Home
+# Control: service `money` -> `svp01docker01:3001`, http). Home network only.
 # Encrypted budgets need HTTPS, so use that address, not the port.
 #
 # In "Direct Actual Server" mode the browser talks to
