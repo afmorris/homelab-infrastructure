@@ -14,9 +14,9 @@
 
 services:
   bench:
-    # Pin, and upgrade on purpose. It bundles its own Actual client (1.4.1 has
-    # 26.11.0), so check it still opens the budget after upgrading either one.
-    image: xrous/actual-bench:1.4.1
+    # Pin, and upgrade on purpose. It bundles its own Actual client (1.4.2 has
+    # 26.12.0), so check it still opens the budget after upgrading either one.
+    image: xrous/actual-bench:1.4.2
     container_name: actual-bench
     restart: unless-stopped
     ports:
