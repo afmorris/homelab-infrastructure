@@ -56,3 +56,7 @@ the container's health shows `healthy` in Portainer.
 - A request is approved but nothing downloads: check the Radarr or Sonarr
   connection under Settings > Services. The API key is the usual cause.
 - Permission denied in the logs: the volume must be writable by UID 1000.
+- Banner saying `/app/config` "was not configured properly" on a new volume: a
+  false alarm. Docker copies the image's marker file `DOCKER` into an empty named
+  volume, and Seerr reads it as "nothing mounted". Remove it once with
+  `docker exec seerr rm /app/config/DOCKER`.
