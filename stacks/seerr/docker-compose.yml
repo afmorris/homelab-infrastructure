@@ -1,0 +1,46 @@
+# Seerr: the family's request app. Family members ask for a movie or show,
+# and it sends the request to Radarr or Sonarr after an admin approves it.
+# https://github.com/seerr-team/seerr (successor to Overseerr and Jellyseerr).
+#
+# Runs on svp01docker01 as a Portainer stack named `seerr`. Reached at a
+# family address made with Home Control (service `requests` ->
+# `svp01docker01:5055`, http), through Nginx Proxy Manager. Home network only.
+#
+# No secrets in this file. Plex sign-in, the Radarr and Sonarr API keys and
+# the admin account are all entered in the web setup wizard and kept in the
+# `seerr-config` volume.
+
+services:
+  seerr:
+    # Pin, and upgrade on purpose. The image is signed; see the README.
+    image: ghcr.io/seerr-team/seerr:v3.5.2
+    container_name: seerr
+    init: true
+    restart: unless-stopped
+    ports:
+      # LAN only; the proxy host forwards here. 3000 is Semaphore and 3001 is
+      # Actual Bench, so 5055 is the next free port.
+      - "5055:5055"
+    # The host's resolver is a loopback stub containers can't use; the router
+    # knows the home names. Seerr also needs DNS for plex.tv sign-in.
+    dns:
+      - 192.168.1.1
+    environment:
+      TZ: America/New_York
+      LOG_LEVEL: info
+    # Runs as the node user (UID 1000); the volume must be writable by it.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/settings/public || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 20s
+    volumes:
+      - seerr-config:/app/config
+
+volumes:
+  seerr-config:
