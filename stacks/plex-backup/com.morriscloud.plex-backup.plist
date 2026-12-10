@@ -5,8 +5,9 @@
   from mac-plex to the NAS at /Volumes/data/backups/plex-mac. See README.md.
 
   Installed copy: ~/Library/LaunchAgents/com.morriscloud.plex-backup.plist
-  Script: ~/bin/plex-backup.sh (a copy of stacks/plex-backup/plex-backup.sh;
-  re-copy it after every change in the repo).
+  Opens "~/Applications/Plex Backup.app" (built by build-app.sh), which runs
+  ~/bin/plex-backup.sh (a copy of stacks/plex-backup/plex-backup.sh; re-copy it
+  after every change in the repo).
 
   Runs once a day at 05:30, after Plex's own maintenance window. No KeepAlive
   and no RunAtLoad: a script that exits must not be restarted by launchd.
@@ -17,8 +18,10 @@
   <string>com.morriscloud.plex-backup</string>
   <key>ProgramArguments</key>
   <array>
-    <string>/bin/bash</string>
-    <string>/Users/tony/bin/plex-backup.sh</string>
+    <string>/usr/bin/open</string>
+    <string>-W</string>
+    <string>-g</string>
+    <string>/Users/tony/Applications/Plex Backup.app</string>
   </array>
   <key>StartCalendarInterval</key>
   <dict>

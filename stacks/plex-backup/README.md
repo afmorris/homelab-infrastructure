@@ -42,7 +42,7 @@ finished on the busy library database. Each copy is checked with `PRAGMA quick_c
   (not done by this stack).
 
 Size and time of one copy, measured on 2026-12-09: 913 MB, about 13 minutes
-(785 s) while Plex was running. From the log: the library database about 2
+(785 s) while Plex was running (a run on 2026-12-10 took 38 minutes). From the log: the library database about 2
 minutes, the blobs database about 7 minutes, the small files and checksums about
 4.5 minutes.
 
@@ -93,6 +93,12 @@ Rules that follow from this:
   05:30 is after Plex's maintenance window (its own dated database copies
   appear at 02:05), so it avoids overlapping with Plex's cleanup jobs.
 - If the Mac is asleep at 05:30, launchd runs the job when it wakes.
+- The LaunchAgent opens a small app, `~/Applications/Plex Backup.app`, which
+  runs the script. The app is needed because macOS refuses a plain launchd
+  script that writes to a network share ("Operation not permitted"). An app can
+  ask once, and Tony clicks **Allow**. This gives that one app access to network
+  volumes only, not Full Disk Access.
+- A failed run shows a "Plex backup failed" notification on the Mac.
 
 ## Failure behaviour
 
@@ -105,8 +111,9 @@ The script exits non-zero and writes a `FAILED:` line to the log in these cases:
 - The NAS has less than twice the needed space free.
 - A database copy fails 3 times (each try is retried after 30 seconds).
 - Another run holds the lock folder `~/Library/Logs/plex-backup.lock`.
-- The script cannot create folders on the NAS (for example macOS privacy blocks
-  it; see "Current status" below).
+- The script cannot create folders on the NAS (for example the app's network
+  volume permission was turned off: System Settings, Privacy & Security, Files &
+  Folders, Plex Backup).
 
 Log: `~/Library/Logs/plex-backup.log`. LaunchAgent output:
 `~/Library/Logs/plex-backup.launchd.log`.
@@ -120,6 +127,7 @@ check that no run is active, then delete the lock folder.
 |---|---|
 | `plex-backup.sh` | `~/bin/plex-backup.sh` |
 | `com.morriscloud.plex-backup.plist` | `~/Library/LaunchAgents/com.morriscloud.plex-backup.plist` |
+| `plex-backup.applescript` (built by `build-app.sh`) | `~/Applications/Plex Backup.app` |
 
 launchd cannot read this repo's working tree from a branch that is not
 checked out, and macOS privacy rules block launchd jobs from `~/Documents`.
@@ -131,9 +139,15 @@ Install (run on mac-plex, from the repo):
 ```sh
 cp stacks/plex-backup/plex-backup.sh ~/bin/plex-backup.sh
 chmod 755 ~/bin/plex-backup.sh
+stacks/plex-backup/build-app.sh
 cp stacks/plex-backup/com.morriscloud.plex-backup.plist ~/Library/LaunchAgents/
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.morriscloud.plex-backup.plist
 ```
+
+The first run asks "Plex Backup would like to access files on a network
+volume". Click **Allow**. Rebuilding the app makes macOS ask again, so run it
+once afterwards while someone is at the Mac. Editing the script does not need a
+rebuild.
 
 Run now, by hand:
 
@@ -185,20 +199,12 @@ Off-site copies are not part of this stack. The same pattern as
 - The B2 key goes in the password manager, with the same layout as the
   budget-exports key. Nothing is created yet.
 
-## Current status (2026-12-09)
+## Current status (2026-12-10)
 
-- **Manual run: works.** One full copy was made by hand from the terminal
-  (`2026-12-09_192342`, 913 MB, 785 s). Integrity check (Plex SQLite
-  `PRAGMA integrity_check`) returns `ok` for all three databases. Row counts
-  match the live database (146,895 `metadata_items`, 165,135 `media_items`).
-  All 1,192 checksums in the manifest match. Plex still answers on
-  `localhost:32400/identity`.
-- **Scheduled run: blocked by macOS.** The LaunchAgent is loaded and was
-  started once with `launchctl kickstart`. launchd could not create folders on
-  `/Volumes/data` (`Operation not permitted`), while the same script works from
-  the terminal. The script now stops with a `FAILED:` line in the log. Tony
-  must grant the launchd job access to the network volume (in System Settings,
-  Privacy & Security, the entry for `/bin/bash`, or Full Disk Access if that is
-  the only option). The agent has not been changed to work around this.
+- **Scheduled run: works.** Started through the LaunchAgent on 2026-12-10, after
+  Tony allowed Plex Backup to use network volumes. Copy `2026-12-10_120935`,
+  913 MB, all 1,191 checksums in the manifest match.
+- One run takes 13 to 40 minutes (785 s on 2026-12-09, 2311 s on 2026-12-10).
+- The first unattended 05:30 run has not happened yet (due 2026-12-11).
 - Restore steps above are written but have not been run.
 - Off-site copy: not set up (see above).
