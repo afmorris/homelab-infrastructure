@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Nightly backup of Plex Media Server's library data (databases, Preferences.xml)
+  from mac-plex to the NAS at /Volumes/data/backups/plex-mac. See README.md.
+
+  Installed copy: ~/Library/LaunchAgents/com.morriscloud.plex-backup.plist
+  Script: ~/bin/plex-backup.sh (a copy of stacks/plex-backup/plex-backup.sh;
+  re-copy it after every change in the repo).
+
+  Runs once a day at 05:30, after Plex's own maintenance window. No KeepAlive
+  and no RunAtLoad: a script that exits must not be restarted by launchd.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.morriscloud.plex-backup</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>/Users/tony/bin/plex-backup.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>5</integer>
+    <key>Minute</key>
+    <integer>30</integer>
+  </dict>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>Nice</key>
+  <integer>10</integer>
+  <key>StandardOutPath</key>
+  <string>/Users/tony/Library/Logs/plex-backup.launchd.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/tony/Library/Logs/plex-backup.launchd.log</string>
+</dict>
+</plist>
