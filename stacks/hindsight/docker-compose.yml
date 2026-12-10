@@ -35,7 +35,7 @@ services:
 
   hindsight:
     # Pin, and upgrade on purpose (database migrations run on start).
-    image: ghcr.io/vectorize-io/hindsight:1.2.1
+    image: ghcr.io/vectorize-io/hindsight:1.3.1
     container_name: hindsight
     restart: unless-stopped
     # Lets a save in progress finish when the stack stops.

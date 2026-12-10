@@ -1,0 +1,33 @@
+# Docker socket proxy: lets Home Control see which containers and images are on
+# svp01docker01, read-only.
+#
+# `docker-socket-proxy` allows only listing containers and images (POST off).
+# `gate` is an nginx in front of it that answers only Home Control
+# (CT 150, 192.168.0.214). Home Control reads it at 192.168.1.231:2375.
+#
+# Runs as a Portainer stack named `docker-socket-proxy` that was pasted into
+# Portainer, so it does NOT follow this file yet. See ../README.md before
+# changing that.
+
+services:
+  docker-socket-proxy:
+    image: tecnativa/docker-socket-proxy:3.4
+    restart: unless-stopped
+    environment:
+      CONTAINERS: 1
+      IMAGES: 1
+      POST: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+  gate:
+    image: nginx:1.31-alpine
+    restart: unless-stopped
+    depends_on:
+      - docker-socket-proxy
+    ports:
+      - "192.168.1.231:2375:80"
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        printf 'server {\n listen 80;\n allow 192.168.0.214;\n deny all;\n location / {\n  proxy_pass http://docker-socket-proxy:2375;\n }\n}\n' > /etc/nginx/conf.d/default.conf && exec nginx -g 'daemon off;'
