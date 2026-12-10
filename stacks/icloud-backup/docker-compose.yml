@@ -9,7 +9,7 @@
 services:
   icloud-backup:
     # 0.x project with frequent releases: pin, and upgrade on purpose.
-    image: michis0806/icloud-backup-docker:0.12.2
+    image: michis0806/icloud-backup-docker:0.15.6
     container_name: icloud-backup
     restart: unless-stopped
     # Five accounts with large libraries; the upstream default is 512m.
@@ -22,6 +22,9 @@ services:
     environment:
       TZ: America/New_York
       LOG_LEVEL: INFO
+      # The app kills an account's backup after 6 hours by default, which a
+      # first download of a large library can exceed. Allow 24 hours.
+      BACKUP_TIMEOUT_SECONDS: "86400"
     volumes:
       # Backup destination for all Apple IDs (the app decides the layout inside).
       - /mnt/storage0/pictures/icloud:/backups
