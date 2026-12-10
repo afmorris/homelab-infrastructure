@@ -120,9 +120,7 @@ therefore not in future iCloud backups) stays off-site.
 
 ## 5. Add the Apple IDs
 
-Open **http://truenas:30880** and sign in with `AUTH_PASSWORD`. Parts of
-the UI are in German: *Account hinzufügen* = Add account, *Einstellungen*
-= Settings.
+Open **http://truenas:30880** and sign in with `AUTH_PASSWORD`.
 
 For each of the five Apple IDs:
 
