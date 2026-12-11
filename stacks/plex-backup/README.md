@@ -218,7 +218,7 @@ Needs `rclone` and the 1Password CLI (`brew install rclone 1password-cli`).
 The Backblaze website and Cyberduck cannot decrypt these files.
 
 ```sh
-item() { op item get "$1" --vault Home --fields "label=$2" --reveal; }
+item() { op item get "$1" --vault "Home Admin" --fields "label=$2" --reveal; }
 export RCLONE_CONFIG_B2PLEX_TYPE=b2
 export RCLONE_CONFIG_B2PLEX_ACCOUNT="$(item 'Backblaze key (afmorris-plex-backup)' keyID)"
 export RCLONE_CONFIG_B2PLEX_KEY="$(item 'Backblaze key (afmorris-plex-backup)' password)"
