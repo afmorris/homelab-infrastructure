@@ -5,7 +5,7 @@ Scheduled Ansible runs. Lives on svp01docker01 as a Portainer stack named
 applying a change stays manual.
 
 - Stack: `docker-compose.yml`. Secrets (`.env.example`) are set in the
-  Portainer stack's environment variables, from the 1Password Home vault item
+  Portainer stack's environment variables, from the 1Password Home Admin vault item
   "Semaphore".
 - Keys inside Semaphore come from 1Password: "Semaphore SSH Key" (to the
   machines), "Semaphore Deploy Key" (read-only GitHub deploy key for this

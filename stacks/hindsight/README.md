@@ -12,7 +12,7 @@ svp01docker01 as a Portainer stack named `hindsight`.
 - **Web console:** https://memory-web.morriscloud.com (Home Control service
   `memory-web` -> `svp01docker01:9999`, http, websockets on). Home network
   only; log in with the console key.
-- **Secrets:** 1Password, Home vault, item "Hindsight" (fields DB password,
+- **Secrets:** 1Password, Home Admin vault, item "Hindsight" (fields DB password,
   API key, Console key). Set in the Portainer stack's environment
   (`.env.example` lists them).
 - **Language model:** Ollama on mac-plex (192.168.3.71:11434), model

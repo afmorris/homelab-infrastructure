@@ -69,7 +69,7 @@ ansible-playbook playbooks/services/backup_mssql.yml
 ```
 
 ## Vault Secrets
-The vault password is in 1Password (Home vault, item "Ansible vault password"). `ansible.cfg` reads it from `~/.ansible_vault_pass`; to use it, run `op read "op://Home/Ansible vault password/password" > ~/.ansible_vault_pass && chmod 600 ~/.ansible_vault_pass`.
+The vault password is in 1Password (Home Admin vault, item "Ansible vault password"). `ansible.cfg` reads it from `~/.ansible_vault_pass`; to use it, run `op read "op://Home Admin/Ansible vault password/password" > ~/.ansible_vault_pass && chmod 600 ~/.ansible_vault_pass`.
 
 Add these to your vault.yml and encrypt with:
 ```bash

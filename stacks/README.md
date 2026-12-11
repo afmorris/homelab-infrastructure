@@ -18,7 +18,7 @@ Portainer checks every 5 minutes and redeploys when `main` changes, so
 covers every Portainer stack that pulls from here.
 
 It needs a Portainer access token (**My account → Access tokens**), saved in the
-password manager (suggested entry: **Portainer API token (claude)**, Home
+password manager (suggested entry: **Portainer API token (claude)**, Home Admin
 vault) and in the Keychain:
 
 ```sh
