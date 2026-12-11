@@ -186,18 +186,56 @@ fully stopped. Pick the copy you want; the newest is the last folder name.
 On a new Mac, also re-download or restore `Metadata` and `Media` from the NAS
 `metadata` dataset, and point the Plex libraries at the media folders.
 
-## Off-site copy (not set up yet)
+## Off-site copy (Backblaze B2)
 
-Off-site copies are not part of this stack. The same pattern as
-`budget-exports` should be used:
+Every day at **08:00** (NAS time, after the 05:30 copy) the NAS sends the
+backup folder to Backblaze, encrypted before it leaves the house, so
+`Preferences.xml` is never readable off-site.
 
-- A TrueNAS Cloud Sync task, source `storage0/data/backups/plex-mac`, to a new
-  Backblaze B2 bucket (a name like `afmorris-plex-backup`), run nightly after
-  the 05:30 copy, keeping only the latest copies.
-- **Enable the encryption option** in the Cloud Sync task, so
-  `Preferences.xml` never leaves the house in plain text.
-- The B2 key goes in the password manager, with the same layout as the
-  budget-exports key. Nothing is created yet.
+| Setting | Value |
+|---|---|
+| Bucket | `afmorris-plex-backup`: private, SSE-B2 default encryption, no Object Lock, hidden (deleted or replaced) versions removed after 30 days |
+| Application key | `afmorris-plex-backup`, that bucket only. Capabilities: `listBuckets`, `listAllBucketNames`, `readBuckets`, `readBucketEncryption`, `listFiles`, `readFiles`, `writeFiles`, `deleteFiles` |
+| NAS credential | *Plex backup* (Credentials, Backup Credentials, Cloud Credentials) |
+| NAS task | *Plex Backup to Backblaze*: PUSH, SYNC, `/mnt/storage0/data/backups/plex-mac` to the top of the bucket, daily 08:00 |
+| Excluded | `.incomplete_*/**`, `._*` |
+| Encryption | TrueNAS *Remote Encryption* (rclone crypt) on, filename encryption off, no salt. Files in the bucket end in `.bin`. |
+| 1Password (Home) | *Backblaze key (afmorris-plex-backup)* and *Plex backup encryption password* |
+
+**Without the encryption password the off-site copy cannot be read.**
+
+SYNC makes the bucket match the NAS folder, so a copy pruned on the NAS is
+hidden in the bucket and removed for good 30 days later.
+
+**Making a new key:** TrueNAS 25.04.2.6 signs in to Backblaze with the old B2
+API. A key made with version 5 of the `b2` command-line tool is refused ("not
+currently supported on API version number 1"). Make the key with the
+`b2_create_key` call of the v2 API, passing a single `bucketId`.
+
+### Getting files back from Backblaze
+
+Needs `rclone` and the 1Password CLI (`brew install rclone 1password-cli`).
+The Backblaze website and Cyberduck cannot decrypt these files.
+
+```sh
+item() { op item get "$1" --vault Home --fields "label=$2" --reveal; }
+export RCLONE_CONFIG_B2PLEX_TYPE=b2
+export RCLONE_CONFIG_B2PLEX_ACCOUNT="$(item 'Backblaze key (afmorris-plex-backup)' keyID)"
+export RCLONE_CONFIG_B2PLEX_KEY="$(item 'Backblaze key (afmorris-plex-backup)' password)"
+export RCLONE_CONFIG_PLEXCRYPT_TYPE=crypt
+export RCLONE_CONFIG_PLEXCRYPT_REMOTE=b2plex:afmorris-plex-backup
+export RCLONE_CONFIG_PLEXCRYPT_FILENAME_ENCRYPTION=off
+export RCLONE_CONFIG_PLEXCRYPT_PASSWORD="$(item 'Plex backup encryption password' password | rclone obscure -)"
+
+rclone lsf plexcrypt:                                   # the dated copies
+rclone copy plexcrypt:YYYY-MM-DD_HHMMSS ./plex-restore  # download and decrypt one
+cd plex-restore && grep -v '/\._' MANIFEST.sha256 | shasum -a 256 -c -   # every line should say OK
+```
+
+The `grep` skips the macOS `._*` files. They are in the manifest but are not
+uploaded, so a plain `shasum -c` would report them as missing.
+
+Then follow [How to restore](#how-to-restore), skipping its checksum step.
 
 ## Current status (2026-12-10)
 
@@ -207,4 +245,7 @@ Off-site copies are not part of this stack. The same pattern as
 - One run takes 13 to 40 minutes (785 s on 2026-12-09, 2311 s on 2026-12-10).
 - The first unattended 05:30 run has not happened yet (due 2026-12-11).
 - Restore steps above are written but have not been run.
-- Off-site copy: not set up (see above).
+- Off-site copy: set up on 2026-12-10. The first upload succeeded (1,072 files,
+  2.4 GiB, 15 minutes). One file downloaded from Backblaze and decrypted
+  matched its checksum in `MANIFEST.sha256`. A full restore from Backblaze has
+  not been run.
