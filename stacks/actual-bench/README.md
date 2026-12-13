@@ -13,6 +13,11 @@ Home Control: service `money` -> `svp01docker01:3001`, http).
   (encrypted with the Bench password). Untick it unless you want that.
 - Enrolling a budget for automations also stores the password, encrypted with
   the vault key that sits in the same volume.
+- Backups: `/backups` in the container is the NAS share
+  `storage0/data/budget-exports`, copied to Backblaze daily at 05:00. In Bench,
+  add `/backups` as a folder destination, enroll the budget (with an Actual API
+  key rather than the server password) and schedule a daily backup rule before
+  05:00. Bench writes under `/backups/actual-budget/<budget name>/`.
 - Data is the `bench-data` volume (`/data`): Bench's own settings and history,
   not a copy of the budget. Covered by the svp01docker01 nightly VM backup.
 - Export the budget from Actual before a large bulk edit.

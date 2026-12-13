@@ -31,6 +31,18 @@ services:
       NEXT_TELEMETRY_DISABLED: "1"
     volumes:
       - bench-data:/data
+      # Backup destination: add the folder /backups in Bench.
+      - budget-exports:/backups
 
 volumes:
   bench-data:
+  # The NAS folder that TrueNAS copies to Backblaze every day at 05:00. If the
+  # NAS can't be reached when the container starts, Bench does not start.
+  # Docker keeps these options with the volume: after changing them, remove the
+  # volume so it is made again (the files stay on the NAS).
+  budget-exports:
+    driver: local
+    driver_opts:
+      type: nfs
+      o: addr=192.168.3.224,rw,nfsvers=4.2
+      device: ":/mnt/storage0/data/budget-exports"
