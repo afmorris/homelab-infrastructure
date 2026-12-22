@@ -1,0 +1,12 @@
+# Installed on morrispi-01 as /etc/systemd/system/proxy-backup.service
+[Unit]
+Description=Back up Nginx Proxy Manager and Portainer to the NAS
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/proxy-backup
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=30min

@@ -1,0 +1,10 @@
+# Installed on morrispi-01 as /etc/systemd/system/proxy-backup.timer
+[Unit]
+Description=Nightly proxy backup
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
