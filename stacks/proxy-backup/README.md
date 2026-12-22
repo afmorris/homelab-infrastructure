@@ -7,9 +7,8 @@ Nightly backup of `morrispi-01`, the Raspberry Pi that runs Nginx Proxy Manager
 |---|---|---|---|
 | On the Pi | `/var/backups/proxy-backup/` | 03:30 | 3 |
 | NAS | `data/backups/morrispi-01/` | 03:30 | 30 |
+| Backblaze (encrypted) | bucket `afmorris-proxy-backup` | 04:30 | 30, then 30 more days |
 | mac-plex | `~/Backups/morrispi-01/` | 06:30 | 14 |
-
-There is no off-site copy yet. Any off-site copy must be encrypted first.
 
 ## What is in an archive
 
@@ -41,6 +40,41 @@ chmod 770 /Volumes/data/backups/morrispi-01
 
 The Pi mounts the share only while it copies, with `soft`, so a NAS that is off
 cannot hang the proxy. It does not use the old `/mnt/data` line in the Pi's `fstab`.
+
+## Off-site copy (Backblaze B2)
+
+The NAS encrypts the backups and sends them. It works like the Plex off-site copy
+(`stacks/plex-backup/README.md`), and was set up through the NAS and B2 APIs.
+
+| Setting | Value |
+|---|---|
+| Bucket | `afmorris-proxy-backup`: private, SSE-B2, no Object Lock, hidden versions removed after 30 days |
+| Application key | `afmorris-proxy-backup`, that bucket only, same capabilities as the Plex key |
+| NAS credential | *Proxy backup* |
+| NAS task | *Proxy Backup to Backblaze*: PUSH, SYNC, `/mnt/storage0/data/backups/morrispi-01` to the top of the bucket, daily 04:30 |
+| Excluded | `.incomplete_*`, `._*` |
+| Encryption | TrueNAS *Remote Encryption* (rclone crypt) on, filename encryption off, no salt. Files in the bucket end in `.bin`. |
+| 1Password (Home Admin) | *Backblaze key (afmorris-proxy-backup)* and *Proxy backup encryption password* |
+
+**Without the encryption password the off-site copy cannot be read.**
+
+To get the files back (needs `brew install rclone 1password-cli`):
+
+```sh
+item() { op item get "$1" --vault "Home Admin" --fields "label=$2" --reveal; }
+export RCLONE_CONFIG_B2PROXY_TYPE=b2
+export RCLONE_CONFIG_B2PROXY_ACCOUNT="$(item 'Backblaze key (afmorris-proxy-backup)' keyID)"
+export RCLONE_CONFIG_B2PROXY_KEY="$(item 'Backblaze key (afmorris-proxy-backup)' password)"
+export RCLONE_CONFIG_PROXYCRYPT_TYPE=crypt
+export RCLONE_CONFIG_PROXYCRYPT_REMOTE=b2proxy:afmorris-proxy-backup
+export RCLONE_CONFIG_PROXYCRYPT_FILENAME_ENCRYPTION=off
+export RCLONE_CONFIG_PROXYCRYPT_PASSWORD="$(item 'Proxy backup encryption password' password | rclone obscure -)"
+
+rclone lsf proxycrypt:
+rclone copy proxycrypt: ./proxy-restore
+```
+
+Then follow [Restore](#restore).
 
 ## Install
 
@@ -117,5 +151,7 @@ Needs a machine with Docker, on the home network.
   bad checksum, one missed night, a NAS command that hangs.
 - A forced failure through the app made macOS ask for permission to send
   notifications. A notification on screen has not been seen yet.
+- Off-site: the first upload succeeded. All 3 archives, downloaded from Backblaze and
+  decrypted, matched the NAS copies. The stored files are encrypted.
 - Not tested: a restore of Portainer, a restore onto a new Pi, a real sign-in to the
   restored NPM, and the first unattended runs (due 2026-12-23).
