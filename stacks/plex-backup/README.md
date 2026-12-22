@@ -104,7 +104,9 @@ Rules that follow from this:
 
 The script exits non-zero and writes a `FAILED:` line to the log in these cases:
 
-- The NAS is not mounted at `/Volumes/data`, or `df` hangs for 30 seconds.
+- The NAS is not mounted at `/Volumes/data` after 5 tries, one minute apart. macOS
+  disconnects the share after an hour without use, so each try opens the share first
+  (60 second limit), then reads its source with `df` (30 second limit).
   The check compares the mount's source with `192.168.3.224:/mnt/storage0/data`,
   so a missing mount can never turn into writes onto the Mac disk.
 - The Mac disk has less than 2 GB free.
@@ -237,13 +239,18 @@ uploaded, so a plain `shasum -c` would report them as missing.
 
 Then follow [How to restore](#how-to-restore), skipping its checksum step.
 
-## Current status (2026-12-10)
+## Current status (2026-12-22)
 
 - **Scheduled run: works.** Started through the LaunchAgent on 2026-12-10, after
   Tony allowed Plex Backup to use network volumes. Copy `2026-12-10_120935`,
   913 MB, all 1,191 checksums in the manifest match.
 - One run takes 13 to 40 minutes (785 s on 2026-12-09, 2311 s on 2026-12-10).
-- The first unattended 05:30 run has not happened yet (due 2026-12-11).
+- Unattended 05:30 runs from 2026-12-11 to 2026-12-22: 7 worked, 5 failed. The NAS did
+  not answer on 2026-12-11. On the other 4 nights the share was disconnected because
+  nobody had used it. The script now opens the share first and retries (2026-12-22).
+- Full run with that fix on 2026-12-22, through the LaunchAgent: 512 s, all 1,191
+  checksums match, same number of library items and watch history as the live database.
+  The next unattended run is due on 2026-12-23.
 - Restore steps above are written but have not been run.
 - Off-site copy: set up on 2026-12-10. The first upload succeeded (1,072 files,
   2.4 GiB, 15 minutes). One file downloaded from Backblaze and decrypted

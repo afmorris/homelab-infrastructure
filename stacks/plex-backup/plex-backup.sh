@@ -17,6 +17,8 @@ NAS_MOUNT="${PLEX_BACKUP_MOUNT:-/Volumes/data}"
 NAS_SOURCE="${PLEX_BACKUP_SOURCE:-192.168.3.224:/mnt/storage0/data}"
 DEST_ROOT="${PLEX_BACKUP_DEST:-$NAS_MOUNT/backups/plex-mac}"
 KEEP="${PLEX_BACKUP_KEEP:-14}"
+NAS_TRIES=5
+NAS_WAIT="${PLEX_BACKUP_WAIT:-60}"   # seconds between tries
 
 LOG="$HOME/Library/Logs/plex-backup.log"
 LOCK="$HOME/Library/Logs/plex-backup.lock"
@@ -66,6 +68,25 @@ df_line() {
   return "$rc"
 }
 
+# macOS disconnects the NAS share after an hour without use, and connects it again
+# only when something opens a folder in it. df does not count: on a disconnected
+# share it reports the source "map". So open the share first. A dead NFS mount can
+# hang ls forever, so give up after 60 seconds.
+open_nas() {
+  local p i=0
+  ls "$NAS_MOUNT/" >/dev/null 2>&1 &
+  p=$!
+  while kill -0 "$p" 2>/dev/null; do
+    i=$((i + 1))
+    if [ "$i" -gt 60 ]; then
+      kill -9 "$p" 2>/dev/null || true
+      return 1
+    fi
+    sleep 1
+  done
+  wait "$p" 2>/dev/null
+}
+
 cleanup() {
   local status=$?
   if [ "$status" -ne 0 ] && [ -d "$STAGE" ]; then
@@ -92,8 +113,15 @@ LOCK_OWNED=1
 
 # 2. The NAS must be mounted. Checking df's source stops a missing mount from
 #    silently turning into writes onto the Mac's own disk.
-NAS_LINE="$(df_line "$NAS_MOUNT")" || die "NAS not reachable at $NAS_MOUNT (timeout or no mount)."
-NAS_SRC_NOW="$(printf '%s\n' "$NAS_LINE" | awk '{print $1}')"
+NAS_SRC_NOW=""
+for try in $(seq "$NAS_TRIES"); do
+  open_nas || true
+  NAS_LINE="$(df_line "$NAS_MOUNT")" || NAS_LINE=""
+  NAS_SRC_NOW="$(printf '%s\n' "$NAS_LINE" | awk '{print $1}')"
+  if [ "$NAS_SRC_NOW" = "$NAS_SOURCE" ]; then break; fi
+  log "NAS not ready at $NAS_MOUNT (try $try of $NAS_TRIES, df source: '${NAS_SRC_NOW:-none}')"
+  if [ "$try" -lt "$NAS_TRIES" ]; then sleep "$NAS_WAIT"; fi
+done
 if [ "$NAS_SRC_NOW" != "$NAS_SOURCE" ]; then
   die "$NAS_MOUNT is not the NAS share (df source: '${NAS_SRC_NOW:-none}', expected '$NAS_SOURCE'). Not backing up."
 fi
@@ -183,7 +211,7 @@ ls -1 "$DEST_ROOT" 2>/dev/null \
   | sort -r \
   | tail -n +"$((KEEP + 1))" \
   | while read -r old; do
-      rm -rf "$DEST_ROOT/$old"
+      rm -rf "${DEST_ROOT:?}/${old:?}"
       log "pruned old copy $old (keeping $KEEP)"
     done || log "warning: pruning step had a problem (the new copy is fine)"
 
