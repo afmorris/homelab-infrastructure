@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Daily second copy of the proxy backup, from the NAS to mac-plex. See README.md.
+  Installed copy: ~/Library/LaunchAgents/com.morriscloud.proxy-backup-copy.plist
+  Runs at 06:30, after the Pi's backup (03:30) and the Plex backup (05:30).
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.morriscloud.proxy-backup-copy</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/usr/bin/open</string>
+    <string>-W</string>
+    <string>-g</string>
+    <string>/Users/tony/Applications/Proxy Backup Copy.app</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>6</integer>
+    <key>Minute</key>
+    <integer>30</integer>
+  </dict>
+  <key>ProcessType</key>
+  <string>Background</string>
+</dict>
+</plist>
