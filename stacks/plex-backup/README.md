@@ -104,7 +104,9 @@ Rules that follow from this:
 
 The script exits non-zero and writes a `FAILED:` line to the log in these cases:
 
-- The NAS is not mounted at `/Volumes/data`, or `df` hangs for 30 seconds.
+- The NAS is not mounted at `/Volumes/data` after 5 tries, one minute apart. macOS
+  disconnects the share after an hour without use, so each try opens the share first
+  (60 second limit), then reads its source with `df` (30 second limit).
   The check compares the mount's source with `192.168.3.224:/mnt/storage0/data`,
   so a missing mount can never turn into writes onto the Mac disk.
 - The Mac disk has less than 2 GB free.
