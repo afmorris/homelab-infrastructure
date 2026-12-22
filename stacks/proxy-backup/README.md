@@ -62,8 +62,9 @@ install -m 644 com.morriscloud.proxy-backup-copy.plist ~/Library/LaunchAgents/
 launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.morriscloud.proxy-backup-copy.plist
 ```
 
-macOS can ask if the app may use a network volume. Click **Allow**. The installed
-files are copies: after an edit here, install again.
+macOS can ask if the app may use a network volume, and, at the first failure, if it
+may send notifications. Click **Allow** for both. Without the second one, failures are
+only in the log. The installed files are copies: after an edit here, install again.
 
 ## Run and check
 
@@ -73,9 +74,9 @@ launchctl kickstart gui/$(id -u)/com.morriscloud.proxy-backup-copy
 tail ~/Library/Logs/proxy-backup-copy.log
 ```
 
-The Mac job shows a notification if it cannot read the NAS, if a checksum is wrong,
-or if the newest backup is more than 30 hours old. That last check is what reports a
-Pi that has stopped making backups. Nothing reports a Mac job that does not run.
+The Mac job shows a notification if it cannot read the NAS (or the NAS hangs), if a
+checksum is wrong, or if last night's backup is missing. That last check is what
+reports a Pi that has stopped making backups. Nothing reports a Mac job that does not run.
 
 ## Restore
 
@@ -113,6 +114,8 @@ Needs a machine with Docker, on the home network.
   26 of 26 proxy hosts, 1 certificate, 2 users. The nginx configuration was valid,
   the restored certificate was served and verified, and the login service answered.
 - Failure cases gave a non-zero exit: NAS export refused, NAS not mounted on the Mac,
-  bad checksum, old newest backup.
+  bad checksum, one missed night, a NAS command that hangs.
+- A forced failure through the app made macOS ask for permission to send
+  notifications. A notification on screen has not been seen yet.
 - Not tested: a restore of Portainer, a restore onto a new Pi, a real sign-in to the
   restored NPM, and the first unattended runs (due 2026-12-23).
