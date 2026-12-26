@@ -100,11 +100,16 @@ copy; create an invalidation for `/*` on the distribution above.
 | `~/logs/cloverleaf-generation.log` | `ctf` (its own progress lines) |
 | `~/logs/ctf.log` | `ctf` (cron output, including wget and S3 transfer lines) |
 
+The two `ctf` logs hold **only the most recent run**. Each export starts them
+fresh, because a run writes several MB and they had grown to 1.1 GB. `ctf` empties
+its own log; `ctf.log` is overwritten by the `>` in the crontab line and by
+`publish-cloverleaftrack`.
+
 ## Crontab for `tony` on svp01docker01
 
 ```cron
 30 2 * * * /home/tony/deploy-cloverleaftrack >> /home/tony/logs/deploy-cloverleaftrack.cron.log 2>&1
-0 3 * * * /home/tony/ctf >> /home/tony/logs/ctf.log 2>&1
+0 3 * * * /home/tony/ctf > /home/tony/logs/ctf.log 2>&1
 ```
 
 ## Rolling back by hand

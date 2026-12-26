@@ -25,6 +25,9 @@ require_cmd() {
 require_cmd wget
 require_cmd aws
 
+# Keep only the most recent run: start this log fresh each time.
+: > "$LOG_FILE"
+
 log "Starting download + S3 sync"
 
 # Clean any prior temp

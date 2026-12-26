@@ -1,0 +1,4 @@
+[Unit]
+# Artwork is on its own disk. Wait for it, but still start if it is missing (for example after a restore).
+Wants=var-lib-radarr-MediaCover.mount
+After=var-lib-radarr-MediaCover.mount

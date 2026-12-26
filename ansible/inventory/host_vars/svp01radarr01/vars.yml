@@ -1,4 +1,7 @@
 ---
+# Proxmox VM 107, scsi1: 8 GB with backup=0
+radarr_covers_disk_label: radarr-covers
+
 exportarr_mode: radarr
 exportarr_port: 9708
 exportarr_app_url: http://localhost:7878
