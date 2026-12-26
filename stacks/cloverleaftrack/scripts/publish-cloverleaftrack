@@ -16,7 +16,7 @@ fi
 
 log "Step 2/2: export to S3 (takes about 4 minutes)"
 set +e   # grep exits 1 when nothing matches; read ctf's own exit status from PIPESTATUS instead
-/home/tony/ctf 2>&1 | tee -a /home/tony/logs/ctf.log | grep -E "^\[20|ERROR|WARNING"
+/home/tony/ctf 2>&1 | tee /home/tony/logs/ctf.log | grep -E "^\[20|ERROR|WARNING"
 rc=${PIPESTATUS[0]}
 set -e
 if [[ "$rc" -ne 0 ]]; then

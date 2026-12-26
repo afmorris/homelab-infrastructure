@@ -54,6 +54,51 @@
     mode: '0755'
   become: true
 
+# Artwork can be downloaded again, so it can live on its own disk that Proxmox
+# leaves out of the backups (backup=0). The disk itself is made by hand in
+# Proxmox and formatted once: mkfs.ext4 -L <label>.
+- name: Mount the artwork disk
+  ansible.posix.mount:
+    path: "{{ radarr_config_dir }}/MediaCover"
+    src: "LABEL={{ radarr_covers_disk_label }}"
+    fstype: ext4
+    opts: defaults,noatime,nofail,x-systemd.device-timeout=10
+    dump: "0"
+    passno: "2"
+    state: mounted
+  become: true
+  when: radarr_covers_disk_label | length > 0
+
+- name: Set ownership on the artwork folder
+  ansible.builtin.file:
+    path: "{{ radarr_config_dir }}/MediaCover"
+    state: directory
+    owner: "{{ radarr_user }}"
+    group: "{{ radarr_group }}"
+    mode: '0755'
+  become: true
+
+- name: Create the Radarr service override folder
+  ansible.builtin.file:
+    path: /etc/systemd/system/radarr.service.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  become: true
+  when: radarr_covers_disk_label | length > 0
+
+- name: Start Radarr after the artwork disk
+  ansible.builtin.template:
+    src: covers-disk.conf.j2
+    dest: /etc/systemd/system/radarr.service.d/covers-disk.conf
+    owner: root
+    group: root
+    mode: '0644'
+  become: true
+  when: radarr_covers_disk_label | length > 0
+  notify: restart radarr
+
 - name: Deploy Radarr systemd service
   ansible.builtin.template:
     src: radarr.service.j2

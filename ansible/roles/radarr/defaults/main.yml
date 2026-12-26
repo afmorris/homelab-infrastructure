@@ -6,5 +6,9 @@ radarr_port: 7878
 radarr_install_dir: /opt/Radarr
 radarr_config_dir: /var/lib/radarr
 
+# Filesystem label of a separate disk for the artwork (MediaCover). Empty means
+# the artwork stays on the system disk.
+radarr_covers_disk_label: ""
+
 radarr_download_url: "https://releases.servarr.com/v4-radarr/latest/Radarr.main.latest.linux-x64.tar.gz"
 radarr_download_dest: /tmp/radarr.tar.gz
