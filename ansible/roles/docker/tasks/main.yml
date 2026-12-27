@@ -36,6 +36,21 @@
     group: root
     mode: '0755'
 
+# Without this, a container's log grows for as long as the container exists.
+# Docker reads the file only when it starts, and it applies to containers made
+# after that. This does not restart Docker, because that stops every container.
+- name: Limit container log sizes
+  copy:
+    dest: /etc/docker/daemon.json
+    content: |
+      {
+        "log-driver": "json-file",
+        "log-opts": { "max-size": "{{ docker_log_max_size }}", "max-file": "{{ docker_log_max_file }}" }
+      }
+    owner: root
+    group: root
+    mode: '0644'
+
 - name: Start Docker service
   systemd:
     name: docker
