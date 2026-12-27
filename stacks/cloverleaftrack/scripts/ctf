@@ -13,6 +13,9 @@ DOWNLOAD_DIR="ctf.morriscloud.com"
 S3_BUCKET="s3://cloverleaftrack.com"
 LOG_FILE="/home/tony/logs/cloverleaf-generation.log"
 TEMP_ROOT="temp"
+# The working copy is downloaded again every night, so it sits on a small disk Proxmox does not back up.
+# If that disk is missing (for example after a restore), this is an ordinary folder and the export still works.
+WORK_DIR="/home/tony/ctf-export"
 
 log() {
   echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" | tee -a "$LOG_FILE" >&2
@@ -29,6 +32,9 @@ require_cmd aws
 : > "$LOG_FILE"
 
 log "Starting download + S3 sync"
+
+mkdir -p "$WORK_DIR"
+cd "$WORK_DIR"
 
 # Clean any prior temp
 rm -rf "$TEMP_ROOT"

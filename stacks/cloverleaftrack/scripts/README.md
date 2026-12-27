@@ -92,6 +92,20 @@ bucket policy lets everyone read; that is not a gap in the policy.
 If cached pages look stale after an export, CloudFront may still be serving its
 copy; create an invalidation for `/*` on the distribution above.
 
+## Where the export works
+
+`ctf` works in `/home/tony/ctf-export`, a 4 GB disk of its own (Proxmox VM 109,
+`scsi1`, filesystem label `ctf-export`) with `backup=0`. Each export downloads
+the whole site again (about 270 MB) and deletes the previous copy, which added
+about 0.3 GB to every nightly server backup. Nothing there needs a backup.
+
+If the disk is missing, for example after a restore, the folder is an ordinary
+one and the export still works. The `/etc/fstab` line is:
+
+```
+LABEL=ctf-export /home/tony/ctf-export ext4 defaults,noatime,nofail,x-systemd.device-timeout=10 0 2
+```
+
 ## Logs
 
 | File on the host | Written by |
